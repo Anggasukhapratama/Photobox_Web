@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" id="cardResult">
+  <div class="head">
+    <p class="title" id="ttlResult">Hasil Photo Strip</p>
+    <span class="muted" id="subResult">Preview & download PNG</span>
+  </div>
+  <div class="body">
+    <div class="strip-wrap" id="stripWrap">
+      <div class="strip" id="stripBox">
+        <img id="imgStrip" src="{{ url_for('static', filename=path) }}" alt="photostrip">
+      </div>
+
+      <div style="flex:1;min-width:260px" id="resultSide">
+        <p class="muted" id="txtResultHint">
+          Strip kamu sudah jadi. Kalau mau versi lain (3 frame / tema warna / border), bilang aja ya.
+        </p>
+
+        {% set fname = path.split('/')[-1] %}
+        <a id="lnkDownload" href="{{ url_for('download', filename=fname) }}">
+          <button class="btn" id="btnDownload" type="button">Download PNG</button>
+        </a>
+
+        <div style="height:10px"></div>
+
+        <a id="lnkAgain" href="{{ url_for('dashboard') }}">
+          <button class="btn secondary" id="btnAgain" type="button">Buat Lagi</button>
+        </a>
+
+        <div class="hr"></div>
+
+        <div class="kpi" id="kpiRes">
+          <div class="mini" id="kpiSize">
+            <b id="kpiSizeT">Ukuran</b>
+            <span id="kpiSizeV">600×1800 px</span>
+          </div>
+          <div class="mini" id="kpiFmt">
+            <b id="kpiFmtT">Format</b>
+            <span id="kpiFmtV">PNG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

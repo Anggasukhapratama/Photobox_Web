@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" id="cardLogin">
+  <div class="head">
+    <p class="title" id="ttlLogin">Masuk</p>
+    <span class="muted" id="subLogin">Akses generator photostrip</span>
+  </div>
+  <div class="body">
+    <form method="post" id="formLogin">
+      <label for="inpLoginEmail">Email</label>
+      <input id="inpLoginEmail" name="email" type="email" placeholder="nama@email.com" required />
+      <br><br>
+      <label for="inpLoginPass">Password</label>
+      <input id="inpLoginPass" name="password" type="password" placeholder="••••••••" required />
+      <br><br>
+      <button class="btn" id="btnDoLogin" type="submit">Login</button>
+      <div class="hr"></div>
+      <p class="muted">Belum punya akun? <a id="lnkToRegister" href="{{ url_for('register') }}">Daftar</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

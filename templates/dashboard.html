@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="grid" id="gridDash">
+  <!-- Generator -->
+  <div class="card" id="cardGenerator">
+    <div class="head">
+      <p class="title" id="ttlGen">Buat Photo Strip</p>
+      <span class="muted" id="subGen">Upload foto, pilih frame, isi nama</span>
+    </div>
+    <div class="body">
+      <form method="post" enctype="multipart/form-data" id="formStrip">
+        <div class="row" id="rowNames">
+          <div>
+            <label for="inpUserName">Nama kamu</label>
+            <input id="inpUserName" name="user_name" placeholder="Misal: Angga" required />
+          </div>
+          <div>
+            <label for="inpPartnerName">Nama pasangan / sahabat</label>
+            <input id="inpPartnerName" name="partner_name" placeholder="Misal: Dinda" required />
+          </div>
+        </div>
+
+        <!-- Frame count -->
+        <div class="row" style="margin-top:12px" id="rowFrame">
+          <div>
+            <label for="frameCount">Jumlah frame</label>
+            <select
+              id="frameCount"
+              name="frame_count"
+              style="width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.92)"
+            >
+              <option value="4" selected>4 frame</option>
+              <option value="3">3 frame</option>
+              <option value="2">2 frame</option>
+            </select>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <div class="muted" style="padding:12px 0" id="frameHint">
+              Upload maksimal 4 foto. Sistem pakai sesuai jumlah frame.
+            </div>
+          </div>
+        </div>
+
+        <br>
+
+        <label for="photos" id="lblPhotos">Foto (maks 4)</label>
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon" id="dzIcon">⬆️</div>
+          <b id="dzTitle">Drag & drop foto di sini</b>
+          <div class="muted" style="margin-top:6px" id="dzSub">atau klik pilih file (JPG/PNG/WEBP)</div>
+          <div style="margin-top:12px">
+            <input id="photos" name="photos" type="file" accept="image/*" multiple required />
+          </div>
+        </div>
+
+        <div class="previews" id="previews"></div>
+
+        <div class="hr"></div>
+
+        <button class="btn" id="btnGenerate" type="submit">Generate Strip</button>
+
+        <div class="kpi" id="kpiBox">
+          <div class="mini" id="kpiOut">
+            <b id="kpiOutT">Output</b>
+            <span id="kpiOutV">2×6 inch • 600×1800 px</span>
+          </div>
+          <div class="mini" id="kpiFrame">
+            <b id="kpiFrameT">Frame</b>
+            <span id="kpiFrameV">Pilih 2/3/4</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card" id="cardHistory">
+    <div class="head">
+      <p class="title" id="ttlHistory">Riwayat</p>
+      <span class="muted" id="subHistory">10 terakhir</span>
+    </div>
+    <div class="body">
+      {% if rows %}
+        <div style="display:flex;flex-direction:column;gap:10px" id="historyList">
+          {% for r in rows %}
+            <div class="pill" style="display:flex;flex-direction:column;gap:6px" id="histItem_{{ r['id'] }}">
+              <a id="lnkHist_{{ r['id'] }}" href="{{ url_for('result', path=r['output_path']) }}">
+                <b id="txtHist_{{ r['id'] }}">{{ r['user_name'] }} ❤ {{ r['partner_name'] }}</b>
+              </a>
+              <small class="muted" id="txtHistTime_{{ r['id'] }}">
+                {{ r['created_at'] }} • {{ r['frame_count'] }} frame
+              </small>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted" id="historyEmpty">Belum ada strip.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  const dz = document.getElementById("dropzone");
+  const input = document.getElementById("photos");
+  const previews = document.getElementById("previews");
+  const frameSelect = document.getElementById("frameCount");
+
+  function renderPreviews(files){
+    previews.innerHTML = "";
+    const limit = parseInt(frameSelect.value || "4", 10);
+    const list = Array.from(files).slice(0, limit);
+
+    list.forEach((file, idx) => {
+      const url = URL.createObjectURL(file);
+      const div = document.createElement("div");
+      div.className = "thumb";
+      div.id = `thumb_${idx+1}`;
+      div.innerHTML = `<span class="badge" id="badge_${idx+1}">#${idx+1}</span>
+                       <img id="img_${idx+1}" src="${url}" alt="preview">`;
+      previews.appendChild(div);
+    });
+
+    if (files.length > limit){
+      const warn = document.createElement("div");
+      warn.className = "muted";
+      warn.id = "warnTooMany";
+      warn.style.gridColumn = "1 / -1";
+      warn.textContent = `Catatan: hanya ${limit} foto pertama yang dipakai (sesuai pilihan frame).`;
+      previews.appendChild(warn);
+    }
+  }
+
+  input.addEventListener("change", (e) => renderPreviews(e.target.files));
+  frameSelect.addEventListener("change", () => {
+    if (input.files && input.files.length) renderPreviews(input.files);
+  });
+
+  ["dragenter","dragover"].forEach(evt => {
+    dz.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dz.classList.add("dragover");
+    });
+  });
+  ["dragleave","drop"].forEach(evt => {
+    dz.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+    });
+  });
+
+  dz.addEventListener("drop", (e) => {
+    const dtFiles = e.dataTransfer.files;
+    if (!dtFiles || !dtFiles.length) return;
+    input.files = dtFiles;
+    renderPreviews(input.files);
+  });
+</script>
+
+{% endblock %}
